@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Email Importance Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 30px; background:#f4f6fb; color:#222;}
+    h1 { color:#0b63d6; }
+    .controls { margin-bottom: 16px; }
+    table { width:100%; border-collapse:collapse; background:white; box-shadow:0 2px 6px rgba(0,0,0,0.08); }
+    th,td { padding:10px 12px; border-bottom:1px solid #eee; text-align:left; }
+    th { background:#0b63d6; color:white; font-weight:600; }
+    .small { font-size:0.9em; color:#666; }
+    button { background:#0b63d6; color:white; border:0; padding:8px 12px; border-radius:6px; cursor:pointer; }
+    .pill { padding:4px 8px; border-radius:12px; font-weight:600; color:white; }
+    .imp { background:#d9534f; } .not { background:#5cb85c; }
+  </style>
+</head>
+<body>
+  <h1>📧 Email Importance Dashboard</h1>
+  <div class="controls">
+    <button onclick="loadUpcoming()">Load Upcoming Events</button>
+    &nbsp; <button onclick="loadAll()">Load All Classified Emails</button>
+  </div>
+
+  <div id="output" class="small">Click "Load Upcoming Events"</div>
+
+  <script>
+    async function fetchJson(path, options){
+      try{
+        const res = await fetch(path, options);
+        if(!res.ok) {
+          const txt = await res.text();
+          throw new Error(txt || res.status);
+        }
+        return await res.json();
+      }catch(e){ return { error: e.message }; }
+    }
+
+    async function loadUpcoming(){
+      document.getElementById('output').innerHTML = 'Loading upcoming events...';
+      const data = await fetchJson('/upcoming_events');
+      if(data.error){ document.getElementById('output').innerHTML = '<b>Error:</b> '+data.error; return; }
+      if(!data.events || data.events.length===0){ document.getElementById('output').innerHTML = 'No upcoming events found.'; return; }
+
+      let html = `<h2>Upcoming Events (${data.count})</h2>`;
+      html += `<table><thead><tr><th>Date</th><th>Days</th><th>Importance</th><th>Text</th></tr></thead><tbody>`;
+      data.events.forEach(ev=>{
+        const css = (ev.importance && ev.importance.toLowerCase().includes('important')) ? 'pill imp' : 'pill not';
+        html += `<tr>
+          <td>${ev.datetime}</td>
+          <td>${ev.days_remaining}</td>
+          <td><span class="${css}">${ev.importance||'N/A'}</span></td>
+          <td>${ev.text || ''}</td>
+        </tr>`;
+      });
+      html += `</tbody></table>`;
+      document.getElementById('output').innerHTML = html;
+    }
+
+    async function loadAll(){
+      document.getElementById('output').innerHTML = 'Loading all classified emails...';
+      // Optionally implement endpoint /get_classified or reuse existing file endpoint
+      const data = await fetchJson('/get_classified'); // we'll add this route below
+      if(data.error){ document.getElementById('output').innerHTML = '<b>Error:</b> '+data.error; return; }
+      if(!data.rows || data.rows.length===0){ document.getElementById('output').innerHTML = 'No data.'; return; }
+
+      let html = `<h2>Classified Emails (${data.rows.length})</h2>`;
+      html += `<table><thead><tr><th>Date</th><th>Importance</th><th>Subject</th><th>Snippet</th></tr></thead><tbody>`;
+      data.rows.forEach(r=>{
+        html += `<tr>
+          <td>${r.parsed_date||''}</td>
+          <td>${r.final_label||''}</td>
+          <td>${r.subject||''}</td>
+          <td>${r.text? r.text.slice(0,120): ''}</td>
+        </tr>`;
+      });
+      html += `</tbody></table>`;
+      document.getElementById('output').innerHTML = html;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+# Core Web Framework
+Flask==3.0.3
+Flask-Cors==4.0.0
+
+# Data Handling
+pandas==2.2.2
+numpy==1.26.4
+
+# Machine Learning & Vectorization
+scikit-learn==1.4.2
+joblib==1.4.2
+
+# Natural Language Processing
+spacy==3.7.2
+textblob==0.17.1
+nltk==3.9.1
+dateparser==1.2.0
+
+# Email Processing
+imaplib2==3.6
+email-validator==2.2.0
+
+# Utilities
+tqdm==4.66.4
+python-dotenv==1.0.1
+
+# For Parsing & Cleaning
+beautifulsoup4==4.12.3
+regex==2024.5.15
+
+# Model Serialization
+pickle-mixin==1.0.2
+
+# Optional (useful for Jupyter/Dev environments)
+ipykernel==6.29.5
